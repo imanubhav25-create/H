@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite NEET PG 2026 Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Orbitron:wght@500;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --elite-cream: #fdfaf5;
+            --elite-gold: #c5a059;
+            --dark-gold: #8e6d2f;
+            --medical-blue: #1a2a3a;
+            --glass: rgba(253, 250, 245, 0.85);
+            --shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            height: 100vh;
+            font-family: 'Montserrat', sans-serif;
+            background: #000;
+            color: var(--medical-blue);
+            overflow: hidden;
+        }
+
+        .bg-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=2000') center/cover;
+            filter: blur(15px) brightness(0.5);
+            opacity: 0.6;
+            z-index: -1;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 350px 1fr 420px;
+            grid-template-rows: auto 1fr 1fr auto;
+            gap: 20px;
+            padding: 25px;
+            height: 100vh;
+        }
+
+        /* --- Header: Elite Branding --- */
+        header {
+            grid-column: span 3;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 2px solid var(--elite-gold);
+            border-radius: 25px;
+            padding: 20px 45px;
+            box-shadow: var(--shadow);
+        }
+
+        .header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        h1 { 
+            font-family: 'Cinzel Decorative', serif; 
+            font-size: 38px; 
+            letter-spacing: 5px; 
+            color: var(--dark-gold);
+        }
+
+        .digital-clock { 
+            font-family: 'Orbitron', sans-serif; 
+            font-size: 32px; 
+            color: var(--medical-blue);
+            font-weight: 700;
+        }
+
+        /* 120 Day Slider Bar */
+        .slider-container { position: relative; margin-top: 5px; padding: 0 10px; }
+        .slider-track {
+            height: 12px; background: rgba(0,0,0,0.1);
+            border-radius: 20px; border: 1px solid var(--elite-gold);
+            position: relative;
+        }
+        #slider-thumb {
+            position: absolute;
+            height: 22px; width: 22px;
+            background: var(--dark-gold);
+            border: 3px solid white;
+            border-radius: 50%;
+            top: -6px;
+            box-shadow: 0 0 10px var(--elite-gold);
+            transition: left 1s ease;
+        }
+        .slider-markers { 
+            display: flex; justify-content: space-between; 
+            margin-top: 10px; font-size: 11px; font-weight: 800; color: var(--dark-gold); 
+        }
+
+        /* --- Compact Elite Boxes --- */
+        .elite-box {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border-radius: 24px;
+            border: 1px solid rgba(197, 160, 89, 0.4);
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .box-title {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 16px;
+            color: var(--dark-gold);
+            border-bottom: 2px solid var(--elite-gold);
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            display: flex; justify-content: space-between;
+        }
+
+        /* Adjusted Smaller Timer Box (Left Upper) */
+        #session-timer { 
+            font-family: 'Orbitron', sans-serif; 
+            font-size: 42px; /* Smaller font size */
+            text-align: center; 
+            padding: 10px 0; 
+            color: var(--medical-blue); 
+            letter-spacing: 2px;
+        }
+        
+        #timer-status { font-size: 12px; text-align: center; color: var(--elite-gold); font-weight: 600; text-transform: uppercase; }
+
+        /* Schedule Box (Right Upper) */
+        .active-row { background: white !important; border-left: 6px solid var(--elite-gold); font-weight: 700; transform: scale(1.01); }
+        table { width: 100%; border-collapse: collapse; }
+        td { padding: 10px 6px; border-bottom: 1px solid rgba(0,0,0,0.05); font-size: 13px; }
+
+        /* Break Screen Overlay */
+        #break-screen {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--elite-cream); z-index: 10000;
+            flex-direction: column; justify-content: center; align-items: center; text-align: center;
+        }
+
+        footer { grid-column: span 3; text-align: right; font-family: 'Cinzel Decorative', serif; color: white; padding-right: 20px; opacity: 0.9; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-overlay"></div>
+
+    <!-- Automated Break Popup -->
+    <div id="break-screen">
+        <h1 style="font-size: 80px; color: var(--elite-gold);">🩺</h1>
+        <h2 id="break-msg" style="font-family: 'Cinzel Decorative'; font-size: 32px; color: var(--dark-gold); padding: 0 20px;"></h2>
+        <p style="margin-top: 15px; font-size: 18px; color: #555;">Rest your eyes, Doctor. Refueling for the next round.</p>
+    </div>
+
+    <div class="dashboard">
+        <header>
+            <div class="header-flex">
+                <h1>NEET PG 2026</h1>
+                <div class="digital-clock" id="main-clock">--:--:-- --</div>
+                <div id="days-text" style="font-weight: 700; color: #b03a2e; font-size: 18px;">-- Days Left</div>
+            </div>
+            <div class="slider-container">
+                <div class="slider-track"><div id="slider-thumb"></div></div>
+                <div class="slider-markers">
+                    <span>120 DAYS</span>
+                    <span>100 LEFT</span>
+                    <span>90 LEFT</span>
+                    <span>50 LEFT</span>
+                    <span>30 AUG 2026</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Left Upper: Active Timer (Size Small) -->
+        <div class="elite-box" style="grid-column: 1; grid-row: 2;">
+            <div class="box-title"><span>⏱️ SESSION</span> <span id="active-session-id">#--</span></div>
+            <div id="session-timer">00:00:00</div>
+            <p id="timer-status">Waiting for Session...</p>
+        </div>
+
+        <!-- Right Upper: Schedule -->
+        <div class="elite-box" style="grid-column: 3; grid-row: 2;">
+            <div class="box-title"><span>📅 SCHEDULE MATRIX</span> 🧪</div>
+            <div style="overflow-y: auto; max-height: 200px;">
+                <table id="schedule-table">
+                    <tbody id="schedule-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Left Lower: Daily Target -->
+        <div class="elite-box" style="grid-column: 1; grid-row: 3;">
+            <div class="box-title"><span>🎯 DAILY TARGETS</span></div>
+            <div id="target-list" style="font-size: 13px;"></div>
+        </div>
+
+        <footer>
+            <div id="motivation-quote" style="font-size: 16px;">"Medicine is a science of uncertainty and an art of probability."</div>
+        </footer>
+    </div>
+
+    <script>
+        const CSV_URL = "https://docs.google.com/spreadsheets/d/1q5H4GwTK4NTXD7KdUpNBlhhtrMUVJroW3b30AslL4HM/export?format=csv";
+        let scheduleData = [];
+
+        function format12Hr(date) {
+            let hours = date.getHours();
+            let minutes = date.getMinutes();
+            let seconds = date.getSeconds();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12 || 12;
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+            seconds = seconds < 10 ? '0' + seconds : seconds;
+            return `${hours}:${minutes}:${seconds} ${ampm}`;
+        }
+
+        async function fetchSheet() {
+            try {
+                const res = await fetch(CSV_URL);
+                const text = await res.text();
+                const rows = text.split('\n').map(r => r.split(','));
+                scheduleData = rows.slice(1); 
+                renderUI();
+            } catch(e) { console.error("Sync Error", e); }
+        }
+
+        function renderUI() {
+            const table = document.getElementById('schedule-body');
+            const targetList = document.getElementById('target-list');
+            table.innerHTML = ""; targetList.innerHTML = "";
+
+            scheduleData.forEach((row, i) => {
+                if(!row[1]) return;
+                const tr = document.createElement('tr');
+                tr.id = `row-${i}`;
+                tr.innerHTML = `<td>${row[0]}</td><td>${row[1]} - ${row[2]}</td><td>${row[3]}</td>`;
+                table.appendChild(tr);
+
+                if(row[3]) {
+                    const status = (row[4] || "").trim();
+                    const emoji = status === "Complete" ? "✅" : (status === "Working" ? "📖" : "❌");
+                    targetList.innerHTML += `<div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed #ccc;"><span>${row[3]}</span><span>${emoji}</span></div>`;
+                }
+                if(row[5]) document.getElementById('motivation-quote').innerText = row[5];
+            });
+        }
+
+        function dashboardEngine() {
+            const now = new Date();
+            document.getElementById('main-clock').innerText = format12Hr(now);
+
+            // Target Countdown & 120-Day Slider
+            const targetDate = new Date("August 30, 2026");
+            const diff = targetDate - now;
+            const daysLeft = Math.ceil(diff / (1000 * 60 * 60 * 24));
+            document.getElementById('days-text').innerText = `${daysLeft} Days Left`;
+            
+            const sliderPos = Math.max(0, Math.min(100, ((120 - daysLeft) / 120) * 100));
+            document.getElementById('slider-thumb').style.left = `calc(${sliderPos}% - 11px)`;
+
+            // Automated Session & Timer Logic
+            let currentSession = null;
+            let activeFound = false;
+
+            scheduleData.forEach((row, i) => {
+                if(!row[1] || !row[2]) return;
+                
+                const start = new Date(now.toDateString() + ' ' + row[1]);
+                const end = new Date(now.toDateString() + ' ' + row[2]);
+                const rowEl = document.getElementById(`row-${i}`);
+
+                if (now >= start && now <= end) {
+                    activeFound = true;
+                    if(rowEl) rowEl.className = "active-row";
+                    document.getElementById('active-session-id').innerText = row[0];
+                    document.getElementById('timer-status').innerText = "Session Active";
+                    
+                    const remaining = end - now;
+                    const h = Math.floor(remaining / 3600000);
+                    const m = Math.floor((remaining % 3600000) / 60000);
+                    const s = Math.floor((remaining % 60000) / 1000);
+                    document.getElementById('session-timer').innerText = 
+                        `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                } else {
+                    if(rowEl) rowEl.className = "";
+                }
+            });
+
+            const breakScreen = document.getElementById('break-screen');
+            const msgs = [
+                "Will be back to study soon! Vo",
+                "Time to hydrate and stretch.",
+                "Rest your eyes, Doctor.",
+                "Refueling for the next round.",
+                "Deep breaths. You're doing great."
+            ];
+
+            if (!activeFound) {
+                document.getElementById('session-timer').innerText = "00:00:00";
+                document.getElementById('timer-status').innerText = "On Break";
+                document.getElementById('active-session-id').innerText = "#--";
+                
+                // Show Break Popup
+                if(breakScreen.style.display !== "flex") {
+                    document.getElementById('break-msg').innerText = msgs[Math.floor(Math.random()*msgs.length)];
+                    breakScreen.style.display = "flex";
+                }
+            } else {
+                breakScreen.style.display = "none";
+            }
+        }
+
+        setInterval(dashboardEngine, 1000);
+        setInterval(fetchSheet, 60000); // Auto-sync spreadsheet every minute
+        fetchSheet();
+    </script>
+</body>
+</html>
